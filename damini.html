@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LunaFlow 🌸 Period Tracker</title>
+    <style>
+        :root {
+            --pink: #ffcce5;
+            --lavender: #eaddff;
+            --peach: #fff0e0;
+            --text: #5a4a5a;
+            --accent: #ff85a1;
+            --soft-shadow: 0 8px 30px rgba(255, 182, 193, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #fff9fb;
+            font-family: 'Segoe UI', Roboto, -apple-system, sans-serif;
+            color: var(--text);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        h1 { 
+            color: var(--accent); 
+            margin: 0; 
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle { 
+            font-size: 0.9rem; 
+            color: #9a8a9a; 
+            margin-top: 5px; 
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--soft-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .highlight-card {
+            background: linear-gradient(135deg, var(--pink), var(--lavender));
+            color: var(--text);
+            text-align: center;
+        }
+
+        .insight-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .insight-item {
+            background: white;
+            padding: 15px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        .insight-item h4 { margin: 0 0 5px 0; font-size: 0.75rem; text-transform: uppercase; color: #aaa; }
+        .insight-item p { margin: 0; font-weight: bold; font-size: 0.9rem; }
+
+        /* Progress Bar */
+        .progress-section { margin: 20px 0; }
+        .progress-label { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 8px; }
+        .progress-bg {
+            height: 14px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            border-radius: 10px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Form Elements */
+        .form-title { font-size: 1.1rem; margin-bottom: 15px; display: block; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.85rem; margin-bottom: 6px; font-weight: 600; color: #7a6a7a; }
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: 2px solid #f8f0f8;
+            background: #fafafa;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input:focus { border-color: var(--pink); }
+
+        .btn-main {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 18px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(255, 133, 161, 0.4);
+        }
+        .btn-main:active { transform: scale(0.96); }
+
+        /* History */
+        .history-list { max-height: 250px; overflow-y: auto; padding-right: 5px; }
+        .history-item {
+            background: #fff;
+            padding: 12px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            border-left: 5px solid var(--pink);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        /* CSV Tools */
+        .csv-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn-outline {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid var(--lavender);
+            background: transparent;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-align: center;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--pink); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1 id="greeting">Hi Love 💖</h1>
+            <p class="subtitle">Stay strong, stay beautiful 🌸</p>
+        </header>
+
+        <!-- Insights -->
+        <div class="card highlight-card">
+            <h3 style="margin-top:0">Next Period ✨</h3>
+            <div id="next-date-display" style="font-size: 1.5rem; font-weight: bold;">Logging needed...</div>
+            <p id="countdown-text" style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0;"></p>
+        </div>
+
+        <div class="insight-grid">
+            <div class="insight-item">
+                <h4>Ovulation 🥚</h4>
+                <p id="ovulation-val">-</p>
+            </div>
+            <div class="insight-item">
+                <h4>Fertility 🌿</h4>
+                <p id="fertility-val">-</p>
+            </div>
+        </div>
+
+        <div class="progress-section">
+            <div class="progress-label">
+                <span>Cycle Progress</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-bg">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- Logging Form -->
+        <div class="card">
+            <span class="form-title">Log Your Cycle 📝</span>
+            <div class="input-group">
+                <label>Start Date</label>
+                <input type="date" id="start-date">
+            </div>
+            <div class="input-group">
+                <label>End Date</label>
+                <input type="date" id="end-date">
+            </div>
+            <div class="input-group">
+                <label>Cycle Length (Days)</label>
+                <input type="number" id="cycle-length" value="28">
+            </div>
+            <div class="input-group">
+                <label>How are you feeling?</label>
+                <select id="mood">
+                    <option value="😊 Happy">Happy 😊</option>
+                    <option value="😔 Sensitive">Sensitive 😔</option>
+                    <option value="😴 Tired">Tired 😴</option>
+                    <option value="😡 Grumpy">Grumpy 😡</option>
+                    <option value="✨ Powerful">Powerful ✨</option>
+                </select>
+            </div>
+            <button class="btn-main" onclick="saveEntry()">Save Entry ✨</button>
+        </div>
+
+        <!-- History -->
+        <div class="card">
+            <span class="form-title">Your History 📖</span>
+            <div id="history-container" class="history-list">
+                <p style="text-align:center; color:#ccc; font-size: 0.8rem;">No records yet. Start tracking! 💕</p>
+            </div>
+
+            <div class="csv-actions">
+                <button class="btn-outline" onclick="exportCSV()">Download CSV ⬇️</button>
+                <label class="btn-outline" for="csv-file">Upload CSV ⬆️</label>
+                <input type="file" id="csv-file" accept=".csv" style="display:none" onchange="importCSV(event)">
+            </div>
+        </div>
+
+        <footer>
+            Take care 💕 You got this ✨
+        </footer>
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('lunaflow_db')) || [];
+
+        // Initial Load
+        window.onload = () => {
+            updateUI();
+            requestNotifications();
+        };
+
+        function saveEntry() {
+            const start = document.getElementById('start-date').value;
+            const end = document.getElementById('end-date').value;
+            const length = document.getElementById('cycle-length').value;
+            const mood = document.getElementById('mood').value;
+
+            if (!start || !end) {
+                showToast("Please pick your dates! 🌸");
+                return;
+            }
+
+            const entry = { start, end, length, mood, id: Date.now() };
+            db.push(entry);
+            saveToStorage();
+            updateUI();
+            showToast("Saved! Take care of yourself today. ✨");
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('lunaflow_db', JSON.stringify(db));
+        }
+
+        function updateUI() {
+            const container = document.getElementById('history-container');
+            if (db.length === 0) return;
+
+            // Sort by date desc
+            const sorted = [...db].sort((a, b) => new Date(b.start) - new Date(a.start));
+            
+            // History List
+            container.innerHTML = sorted.map(item => `
+                <div class="history-item">
+                    <div>
+                        <strong>${formatDate(item.start)}</strong><br>
+                        <small>${item.mood}</small>
+                    </div>
+                    <div style="text-align:right">
+                        ${calculateDuration(item.start, item.end)} days
+                    </div>
+                </div>
+            `).join('');
+
+            // Predictions logic
+            const last = sorted[0];
+            const cycleDays = parseInt(last.length);
+            const startDate = new Date(last.start);
+            
+            const nextPeriod = new Date(startDate);
+            nextPeriod.setDate(startDate.getDate() + cycleDays);
+
+            const ovulation = new Date(nextPeriod);
+            ovulation.setDate(nextPeriod.getDate() - 14);
+
+            const fertStart = new Date(ovulation);
+            fertStart.setDate(ovulation.getDate() - 3);
+            const fertEnd = new Date(ovulation);
+            fertEnd.setDate(ovulation.getDate() + 2);
+
+            // Update UI Elements
+            document.getElementById('next-date-display').innerText = nextPeriod.toDateString();
+            document.getElementById('ovulation-val').innerText = ovulation.toLocaleDateString(undefined, {month:'short', day:'numeric'});
+            document.getElementById('fertility-val').innerText = `${fertStart.getDate()} - ${fertEnd.getDate()} ${fertStart.toLocaleString('default', { month: 'short' })}`;
+
+            // Countdown
+            const today = new Date();
+            const diff = Math.ceil((nextPeriod - today) / (1000 * 60 * 60 * 24));
+            const countdownText = document.getElementById('countdown-text');
+            
+            if (diff > 0) {
+                countdownText.innerText = `Approximately ${diff} days until next cycle`;
+            } else if (diff === 0) {
+                countdownText.innerText = `Expected today! Wear something comfy. 🌸`;
+            } else {
+                countdownText.innerText = `Cycle expected ${Math.abs(diff)} days ago.`;
+            }
+
+            // Progress
+            const daysIn = Math.min(cycleDays, Math.max(0, cycleDays - diff));
+            const percent = Math.round((daysIn / cycleDays) * 100);
+            document.getElementById('progress-fill').style.width = percent + '%';
+            document.getElementById('progress-percent').innerText = percent + '%';
+        }
+
+        // Helpers
+        function formatDate(d) {
+            return new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function calculateDuration(s, e) {
+            return Math.ceil((new Date(e) - new Date(s)) / (1000 * 60 * 60 * 24)) + 1;
+        }
+
+        function showToast(msg) {
+            // Simple logic for in-app message since alert() is forbidden
+            const toast = document.createElement('div');
+            toast.style = "position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--text); color:white; padding:12px 25px; border-radius:30px; font-size:0.9rem; z-index:1000; box-shadow: 0 5px 15px rgba(0,0,0,0.2); transition: opacity 0.3s;";
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        // CSV Logic
+        function exportCSV() {
+            if (db.length === 0) return showToast("No data to export! 🌸");
+            let csv = "DateStart,DateEnd,CycleLength,Notes\n";
+            db.forEach(row => {
+                csv += `${row.start},${row.end},${row.length},"${row.mood}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `my_cycle_data_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        }
+
+        function importCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result;
+                const rows = text.split('\n').slice(1);
+                const newData = rows.filter(r => r.trim()).map(row => {
+                    const cols = row.split(',');
+                    return {
+                        start: cols[0],
+                        end: cols[1],
+                        length: cols[2],
+                        mood: cols[3].replace(/"/g, ''),
+                        id: Date.now() + Math.random()
+                    };
+                });
+                db = [...db, ...newData];
+                saveToStorage();
+                updateUI();
+                showToast("Data imported successfully! 💖");
+            };
+            reader.readAsText(file);
+        }
+
+        function requestNotifications() {
+            if ("Notification" in window && Notification.permission === "default") {
+                Notification.requestPermission();
+            }
+        }
+    </script>
+</body>
+</html>
